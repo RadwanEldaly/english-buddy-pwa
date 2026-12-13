@@ -12,7 +12,8 @@ const PRECACHE = [
   '/shared/speech.js',
   '/shared/ocr.js',
   '/shared/session.js',
-  '/shared/sync.js'
+  '/shared/sync.js',
+  '/shared/images.js'
 ];
 
 self.addEventListener('install', (event) => {
