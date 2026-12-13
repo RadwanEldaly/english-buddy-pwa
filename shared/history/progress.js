@@ -1,6 +1,8 @@
 /** History progress – localStorage, independent from English vocab */
 
 const KEY = 'eb-history-progress-v1';
+const FLASHCARD_INTERVAL_DAYS = [0, 1, 3, 7, 14];
+const FORGOTTEN_RETRY_MS = 10 * 60 * 1000;
 
 export function normalizeHistoryProgress(value) {
   const source = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
@@ -82,11 +84,23 @@ export function markLessonComplete(p, lessonId) {
 }
 
 export function scheduleFlashcard(p, cardId, quality) {
+  if (![0, 1, 2].includes(quality)) {
+    throw new RangeError('Flashcard quality must be 0 (forgot), 1 (hard), or 2 (easy).');
+  }
   const cur = p.flashcards[cardId] || { box: 0, nextReview: Date.now() };
-  if (quality === 0) cur.box = 0;
-  else cur.box = Math.min(4, (cur.box || 0) + 1);
-  const days = [0, 1, 3, 7, 14][cur.box] || 0;
-  cur.nextReview = Date.now() + days * 86400000;
+  const box = Number.isInteger(cur.box) ? Math.min(4, Math.max(0, cur.box)) : 0;
+  let delay;
+  if (quality === 0) {
+    cur.box = 0;
+    delay = FORGOTTEN_RETRY_MS;
+  } else if (quality === 1) {
+    cur.box = Math.max(1, box);
+    delay = FLASHCARD_INTERVAL_DAYS[cur.box] * 86400000 * 0.5;
+  } else {
+    cur.box = Math.min(4, box + 1);
+    delay = FLASHCARD_INTERVAL_DAYS[cur.box] * 86400000;
+  }
+  cur.nextReview = Date.now() + delay;
   p.flashcards[cardId] = cur;
   saveHistoryProgress(p);
   return p;

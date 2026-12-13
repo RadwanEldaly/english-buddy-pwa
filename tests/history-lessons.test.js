@@ -4,7 +4,9 @@ import { File } from 'node:buffer';
 import { findLesson } from '../shared/history/curriculum.js';
 import { initHistoryMode } from '../history-app.js';
 import { importJSON, exportJSON } from '../shared/storage.js';
-import { loadHistoryProgress, resetHistoryProgress, saveHistoryProgress } from '../shared/history/progress.js';
+import {
+  dueFlashcards, loadHistoryProgress, resetHistoryProgress, saveHistoryProgress, scheduleFlashcard
+} from '../shared/history/progress.js';
 
 const PROGRESS_KEY = 'eb-history-progress-v1';
 
@@ -172,4 +174,43 @@ test('JSON backups omit transient uploaded Files and blob URLs', async () => {
   assert.equal(Object.hasOwn(backup, 'session'), false);
   assert.equal(JSON.stringify(backup).includes('temporary-url'), false);
   assert.equal(JSON.stringify(backup).includes('page.jpg'), false);
+});
+
+test('flashcard ratings use distinct, bounded review intervals', () => {
+  const values = new Map();
+  globalThis.localStorage = {
+    getItem: (key) => values.get(key) ?? null,
+    setItem: (key, value) => values.set(key, value)
+  };
+  const makeProgress = () => ({
+    lessons: {},
+    flashcards: {},
+    resume: null,
+    quizStats: { correct: 0, wrong: 0 }
+  });
+  const cases = [
+    { quality: 0, box: 0, delay: 10 * 60 * 1000 },
+    { quality: 1, box: 1, delay: 12 * 60 * 60 * 1000 },
+    { quality: 2, box: 1, delay: 24 * 60 * 60 * 1000 }
+  ];
+
+  cases.forEach(({ quality, box, delay }) => {
+    const progress = makeProgress();
+    const before = Date.now();
+    scheduleFlashcard(progress, 'card', quality);
+    const after = Date.now();
+    assert.equal(progress.flashcards.card.box, box);
+    assert.ok(progress.flashcards.card.nextReview >= before + delay);
+    assert.ok(progress.flashcards.card.nextReview <= after + delay);
+  });
+
+  const progress = makeProgress();
+  progress.flashcards.card = { box: 3, nextReview: Date.now() };
+  scheduleFlashcard(progress, 'card', 1);
+  assert.equal(progress.flashcards.card.box, 3);
+  assert.ok(progress.flashcards.card.nextReview >= Date.now() + 3.5 * 86400000 - 10);
+  scheduleFlashcard(progress, 'card', 2);
+  assert.equal(progress.flashcards.card.box, 4);
+  assert.throws(() => scheduleFlashcard(progress, 'card', 3), RangeError);
+  assert.equal(dueFlashcards(progress, [{ id: 'unseen' }]).length, 1);
 });
