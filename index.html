@@ -66,12 +66,12 @@
         <header class="view-header"><h1>Upload pages</h1></header>
         <div class="card">
           <div class="upload-zone" id="uploadZone">
-            <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" multiple hidden />
-            <input type="file" id="cameraInput" accept="image/jpeg,image/png,image/webp" capture="environment" multiple hidden />
+            <input type="file" id="fileInput" accept="image/*" multiple hidden />
+            <input type="file" id="cameraInput" accept="image/*" capture="environment" multiple hidden />
             <div class="upload-prompt">
               <div class="upload-icon">📷</div>
               <p>Add photos or take a new one</p>
-              <p class="muted small">JPG · PNG · WEBP · multiple OK</p>
+              <p class="muted small">Any image type · multiple OK</p>
             </div>
           </div>
           <div class="btn-col" style="margin-top:10px">
@@ -172,8 +172,8 @@
         <header class="view-header"><h1>Exercises</h1></header>
         <div class="card">
           <div class="upload-zone small" id="exerciseUploadZone">
-            <input type="file" id="exerciseFileInput" accept="image/jpeg,image/png,image/webp" multiple hidden />
-            <input type="file" id="exerciseCameraInput" accept="image/jpeg,image/png,image/webp" capture="environment" multiple hidden />
+            <input type="file" id="exerciseFileInput" accept="image/*" multiple hidden />
+            <input type="file" id="exerciseCameraInput" accept="image/*" capture="environment" multiple hidden />
             <p>Add exercise photo from gallery or camera</p>
           </div>
           <div class="btn-col" style="margin-top:10px">
