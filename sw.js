@@ -1,5 +1,5 @@
 /* English Buddy PWA Service Worker */
-const CACHE = 'eb-v7';
+const CACHE = 'eb-v8';
 const PRECACHE = [
   '/',
   '/index.html',

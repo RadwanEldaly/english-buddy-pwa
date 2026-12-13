@@ -112,14 +112,39 @@ function isGoodWord(w) {
   return /^[A-Za-z][A-Za-z\-']{2,28}$/.test(c);
 }
 
-/**
- * Core: split two-column OCR by | and parse "word (pos) arabic"
- */
+function cutExercises(text) {
+  const markers = ['Exercise On Vocabulary', 'Choose the correct answer', 'Echoes of the Past'];
+  const lower = text.toLowerCase();
+  for (const m of markers) {
+    const idx = lower.indexOf(m.toLowerCase());
+    if (idx > 60) return text.slice(0, idx);
+  }
+  return text;
+}
+
+/** Parse one column segment: "avenue (n) طريق - ممر" */
+function parseSegment(part, add) {
+  part = part.trim();
+  if (!part) return;
+  const posMatch = part.match(/\b([A-Za-z][A-Za-z\-']{2,28})\s*\(\s*(?:adj|n|v|adv|prep|npl)\s*\)\s*(.*)$/i);
+  if (posMatch) {
+    add(posMatch[1], posMatch[2], 'ocr-pos');
+    return;
+  }
+  const edMatch = part.match(/\b([A-Za-z]{3,22})\s*\(\s*e?d\s*\)\s*(?:\(?\s*v\s*\)?)?\s*(.*)$/i);
+  if (edMatch) {
+    add(edMatch[1], edMatch[2], 'ocr-ed');
+    return;
+  }
+  const pair = part.match(/^([A-Za-z][A-Za-z\-']{2,28})\s+([\u0600-\u06FF].+)$/);
+  if (pair) add(pair[1], pair[2], 'ocr-pair');
+}
+
 export function parseOcrToVocabulary(results) {
   const items = [];
   const seen = new Set();
 
-  const add = (word, meaning, extra = {}) => {
+  const add = (word, meaning, source) => {
     const w = cleanEnglish(word);
     if (!isGoodWord(w)) return;
     const key = w.toLowerCase();
@@ -141,64 +166,23 @@ export function parseOcrToVocabulary(results) {
       example: '',
       exampleAr: '',
       uncertain: !ar,
-      confidence: extra.confidence,
-      source: extra.source || 'ocr'
+      source: source || 'ocr'
     });
   };
 
-  const POS = '(?:adj|n|v|adv|prep|npl|phr\\.?v\\.?)';
-  const posRe = new RegExp(
-    '([A-Za-z][A-Za-z\\-\']{2,28})\\s*\\(\\s*' + POS + '\\s*\\)\\s*(.*)$',
-    'i'
-  );
-  const edRe = new RegExp(
-    '([A-Za-z]{3,22})\\s*\\(\\s*e?d\\s*\\)\\s*(?:\\(?\\s*v\\s*\\)?)?\\s*(.*)$',
-    'i'
-  );
-
   results.forEach((res) => {
     if (!res || !res.text) return;
-    let text = res.text;
-
-    for (const re of [/Exercise\s+On\s+Vocabulary/i, /Choose\s+the\s+correct\s+answer/i, /Echoes\s+of\s+the\s+Past/i]) {
-      const idx = text.search(re);
-      if (idx > 60) {
-        text = text.slice(0, idx);
-        break;
-      }
-    }
-
+    let text = cutExercises(res.text);
     text = text.replace(/[\uFF5C\u2502\u2503]/g, '|');
 
-    const lines = text.split(/\n+/).map((l) => l.trim()).filter(Boolean);
-
+    const lines = text.split('\n');
     lines.forEach((line) => {
-      const parts = line.split(/\s*\|\s*/);
-      parts.forEach((part) => {
-        part = part.trim();
-        if (!part || !/[A-Za-z]/.test(part)) return;
-
-        let m = part.match(posRe);
-        if (m) {
-          add(m[1], m[2], { source: 'ocr-pos' });
-          return;
-        }
-        m = part.match(edRe);
-        if (m) {
-          add(m[1], m[2], { source: 'ocr-ed' });
-          return;
-        }
-        m = part.match(/^([A-Za-z][A-Za-z\-']{2,28})\s+([\u0600-\u06FF].+)$/);
-        if (m) {
-          add(m[1], m[2], { source: 'ocr-pair' });
-        }
-      });
+      const parts = line.split('|');
+      parts.forEach((part) => parseSegment(part, add));
     });
 
-    const scanRe = new RegExp('\\b([A-Za-z][A-Za-z\\-\']{2,28})\\s*\\(\\s*' + POS + '\\s*\\)', 'gi');
-    for (const m of text.matchAll(scanRe)) {
-      add(m[1], '', { source: 'ocr-pos-scan' });
-    }
+    const global = text.matchAll(/\b([A-Za-z][A-Za-z\-']{2,28})\s*\(\s*(?:adj|n|v|adv|prep|npl)\s*\)/gi);
+    for (const m of global) add(m[1], '', 'ocr-pos-scan');
   });
 
   items.sort((a, b) => {
@@ -213,7 +197,9 @@ export function joinOcrText(results) {
     .map((r, i) => {
       if (r.error) return '[Image ' + (i + 1) + '] Error: ' + r.error;
       const t = (r.text || '').trim();
-      return t ? '[Image ' + (i + 1) + ']\n' + t : '[Image ' + (i + 1) + ']\n(no text recognized)';
+      return t
+        ? '[Image ' + (i + 1) + ']\n' + t
+        : '[Image ' + (i + 1) + ']\n(no text recognized)';
     })
     .join('\n\n---\n\n');
 }
