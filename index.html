@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="EngBuddy" />
-  <meta name="description" content="Your personal English teacher – vocabulary, speaking & listening" />
+  <meta name="description" content="English learning + Egyptian history study" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="icons/icon.svg" />
@@ -15,6 +15,19 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <div id="modeGate" hidden>
+    <div class="mode-gate-inner">
+      <div class="splash-icon">E</div>
+      <h1>English Buddy</h1>
+      <p class="muted">اختر وضع الدراسة</p>
+      <button class="btn primary full" id="modeEnglish">English Learning</button>
+      <button class="btn secondary full" id="modeHistory" style="margin-top:10px">دراسة التاريخ</button>
+      <p class="muted small" style="margin-top:14px">ثانية ثانوي بكالوريا مصرية 2026–2027</p>
+    </div>
+  </div>
+
+  <div id="historyRoot" class="history-root" hidden></div>
+
   <div id="splash">
     <div class="splash-icon">E</div>
     <div class="splash-title">English Buddy</div>
@@ -29,7 +42,6 @@
       <button data-view="speaking" class="nav-btn"><span>🎤</span><small>Speak</small></button>
       <button data-view="more" class="nav-btn"><span>☰</span><small>More</small></button>
     </nav>
-
     <main class="content">
       <section id="view-dashboard" class="view active">
         <header class="view-header">
@@ -49,6 +61,7 @@
             <button class="btn secondary" data-goto="session">▶ 5-word session</button>
             <button class="btn secondary" data-goto="speaking">🎤 Speaking practice</button>
             <button class="btn secondary" data-goto="listening">🎧 Listening practice</button>
+            <button class="btn secondary" id="dashToHistory">📜 دراسة التاريخ</button>
           </div>
         </div>
         <div class="card">
@@ -57,11 +70,10 @@
         </div>
         <div class="card install-card" id="installCard" hidden>
           <h2>Install app</h2>
-          <p class="muted small">Add to home screen for a full-screen experience on your Galaxy A16 or any Android phone.</p>
+          <p class="muted small">Add to home screen on Android.</p>
           <button class="btn primary" id="installBtn">Install English Buddy</button>
         </div>
       </section>
-
       <section id="view-upload" class="view">
         <header class="view-header"><h1>Upload pages</h1></header>
         <div class="card">
@@ -71,7 +83,7 @@
             <div class="upload-prompt">
               <div class="upload-icon">📷</div>
               <p>Add photos or take a new one</p>
-              <p class="muted small">Any image type · HEIC OK · multiple OK</p>
+              <p class="muted small">Any image type · HEIC OK</p>
             </div>
           </div>
           <div class="btn-col" style="margin-top:10px">
@@ -87,7 +99,7 @@
         </div>
         <div class="card" id="ocrResultsCard" hidden>
           <h2>Review extracted words</h2>
-          <p class="muted small">Uncertain items are marked. Edit Arabic meanings, delete junk, then save.</p>
+          <p class="muted small">Edit Arabic meanings, delete junk, then save.</p>
           <div id="ocrResults"></div>
           <div class="btn-col" style="margin-top:8px">
             <button class="btn secondary" id="clearUncertainBtn" type="button">Remove uncertain rows</button>
@@ -99,7 +111,6 @@
           </div>
         </div>
       </section>
-
       <section id="view-vocabulary" class="view">
         <header class="view-header"><h1>Vocabulary</h1></header>
         <div class="toolbar">
@@ -113,11 +124,10 @@
         </div>
         <div id="vocabList" class="vocab-list"></div>
       </section>
-
       <section id="view-session" class="view">
         <header class="view-header"><h1>Learn session</h1></header>
         <div id="sessionSetup" class="card">
-          <p>Short 5-word session. Difficult words appear more often.</p>
+          <p>Short 5-word session.</p>
           <button class="btn primary" id="startSessionBtn">Start session</button>
         </div>
         <div id="sessionActive" class="card" hidden>
@@ -132,29 +142,25 @@
           </div>
         </div>
         <div id="sessionDone" class="card" hidden>
-          <h2>Session complete 🎉</h2>
+          <h2>Session complete</h2>
           <p id="sessionSummary"></p>
           <button class="btn primary" id="sessionAgainBtn">Another session</button>
         </div>
       </section>
-
       <section id="view-speaking" class="view">
         <header class="view-header"><h1>Speaking</h1></header>
         <div class="card">
-          <p class="muted small" id="speakStatus">Uses device microphone + browser speech recognition. Best on Chrome.</p>
-          <div id="speakWordArea" class="session-word-card">
-            <p class="muted">Start a set to begin.</p>
-          </div>
+          <p class="muted small" id="speakStatus">Microphone + speech recognition (Chrome best).</p>
+          <div id="speakWordArea" class="session-word-card"><p class="muted">Start a set.</p></div>
           <div class="btn-col">
-            <button class="btn secondary" id="speakPlayBtn" disabled>🔊 Hear it</button>
-            <button class="btn primary" id="speakRecordBtn" disabled>🎤 Record & check</button>
+            <button class="btn secondary" id="speakPlayBtn" disabled>Hear it</button>
+            <button class="btn primary" id="speakRecordBtn" disabled>Record & check</button>
             <button class="btn secondary" id="speakNextBtn" disabled>Next word</button>
           </div>
           <div id="speakFeedback" class="feedback"></div>
         </div>
         <button class="btn secondary full" id="speakStartSetBtn">Start 5-word speaking set</button>
       </section>
-
       <section id="view-listening" class="view">
         <header class="view-header"><h1>Listening</h1></header>
         <div class="card">
@@ -162,30 +168,27 @@
             <label>Speed <span id="speedLabel">1×</span></label>
             <input type="range" id="playbackSpeed" min="0.6" max="1.4" step="0.1" value="1" />
           </div>
-          <div id="listenArea" class="session-word-card">
-            <p class="muted">Start a set to begin.</p>
-          </div>
+          <div id="listenArea" class="session-word-card"><p class="muted">Start a set.</p></div>
           <div class="btn-col">
-            <button class="btn primary" id="listenPlayBtn" disabled>▶ Play</button>
+            <button class="btn primary" id="listenPlayBtn" disabled>Play</button>
             <button class="btn secondary" id="listenRevealBtn" disabled>Reveal text</button>
             <button class="btn secondary" id="listenNextBtn" disabled>Next</button>
           </div>
           <div id="listenAnswer" class="listen-reveal" hidden></div>
         </div>
-        <button class="btn secondary full" id="listenStartSetBtn">Start 5-word listening set</button>
+        <button class="btn secondary full" id="listenStartSetBtn">Start listening set</button>
       </section>
-
       <section id="view-exercises" class="view">
         <header class="view-header"><h1>Exercises</h1></header>
         <div class="card">
           <div class="upload-zone small" id="exerciseUploadZone">
             <input type="file" id="exerciseFileInput" accept="image/*" multiple hidden />
             <input type="file" id="exerciseCameraInput" accept="image/*" capture="environment" multiple hidden />
-            <p>Add exercise photo from gallery or camera</p>
+            <p>Exercise photo</p>
           </div>
           <div class="btn-col" style="margin-top:10px">
-            <button type="button" class="btn secondary" id="exGalleryBtn">🖼️ Choose from gallery</button>
-            <button type="button" class="btn secondary" id="exCameraBtn">📷 Take photo</button>
+            <button type="button" class="btn secondary" id="exGalleryBtn">Gallery</button>
+            <button type="button" class="btn secondary" id="exCameraBtn">Camera</button>
           </div>
           <div id="exercisePreviews" class="image-previews"></div>
           <button class="btn primary" id="runExerciseOcrBtn" disabled>Read exercise (OCR)</button>
@@ -194,25 +197,24 @@
         <div class="card" id="exerciseResultCard" hidden>
           <h2>Exercise text</h2>
           <div id="exerciseText" class="exercise-text"></div>
-          <p class="muted small">AI explanations need a cloud backend. For now attempt answers yourself.</p>
           <textarea id="myAnswers" class="input" rows="3" placeholder="Your answers…"></textarea>
           <button class="btn secondary" id="saveExerciseBtn">Save attempt</button>
         </div>
       </section>
-
       <section id="view-more" class="view">
         <header class="view-header"><h1>More</h1></header>
         <div class="card">
           <div class="btn-col">
-            <button class="btn secondary" data-goto="vocabulary">Vocabulary list</button>
-            <button class="btn secondary" data-goto="listening">Listening practice</button>
-            <button class="btn secondary" data-goto="exercises">Exercise solver</button>
-            <button class="btn secondary" data-goto="progress">Progress & data</button>
+            <button class="btn secondary" data-goto="vocabulary">Vocabulary</button>
+            <button class="btn secondary" data-goto="listening">Listening</button>
+            <button class="btn secondary" data-goto="exercises">Exercises</button>
+            <button class="btn secondary" data-goto="progress">Progress</button>
+            <button class="btn secondary" id="moreToHistory">دراسة التاريخ</button>
           </div>
         </div>
         <div class="card">
           <h2>Cloud sync</h2>
-          <p class="muted small">Local-first. Optional account sync later via Supabase. Export/Import works now.</p>
+          <p class="muted small">Local-first. Export/Import works now.</p>
           <div id="syncStatus" class="status-msg">Not signed in · local only</div>
           <div class="btn-col">
             <button class="btn secondary" id="exportDataBtn">Export JSON</button>
@@ -221,7 +223,6 @@
           </div>
         </div>
       </section>
-
       <section id="view-progress" class="view">
         <header class="view-header"><h1>Progress</h1></header>
         <div class="cards-grid">
@@ -255,5 +256,6 @@
   <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
   <script type="module" src="app.js"></script>
   <script type="module" src="heic-bridge.js"></script>
+  <script type="module" src="history-boot.js"></script>
 </body>
 </html>
