@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
 import { File } from 'node:buffer';
-import { findLesson } from '../shared/history/curriculum.js';
+import { findLesson, SOURCES } from '../shared/history/curriculum.js';
 import { initHistoryMode } from '../history-app.js';
 import { importJSON, exportJSON } from '../shared/storage.js';
 import {
@@ -143,6 +143,13 @@ test('the mind map uses curriculum branches and opens its lessons', () => {
   assert.match(root.html, new RegExp(findLesson(lessonId).lesson.title));
 
   app.destroy();
+});
+
+test('official curriculum source IDs are unique and link to both student-book parts', () => {
+  const ids = SOURCES.map((source) => source.id);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.ok(SOURCES.some((source) => source.id === 'moe-history-part1' && source.url.endsWith('EgyptianHistory-Ar-EB-part1.pdf')));
+  assert.ok(SOURCES.some((source) => source.id === 'moe-history-part2' && source.url.endsWith('EgyptianHistory-Ar-EB-part2.pdf')));
 });
 
 test('JSON backups include History progress, older backups preserve it, and reset clears it', async () => {
