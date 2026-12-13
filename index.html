@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="EngBuddy" />
+  <meta name="description" content="Your personal English teacher – vocabulary, speaking & listening" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <title>English Buddy</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="splash">
+    <div class="splash-icon">E</div>
+    <div class="splash-title">English Buddy</div>
+    <div class="splash-sub">Loading…</div>
+  </div>
+
+  <div id="app" hidden>
+    <nav class="bottom-nav">
+      <button data-view="dashboard" class="nav-btn active"><span>⌂</span><small>Home</small></button>
+      <button data-view="upload" class="nav-btn"><span>📷</span><small>Upload</small></button>
+      <button data-view="session" class="nav-btn"><span>▶</span><small>Learn</small></button>
+      <button data-view="speaking" class="nav-btn"><span>🎤</span><small>Speak</small></button>
+      <button data-view="more" class="nav-btn"><span>☰</span><small>More</small></button>
+    </nav>
+
+    <main class="content">
+      <section id="view-dashboard" class="view active">
+        <header class="view-header">
+          <h1>English Buddy</h1>
+          <button id="themeToggle" class="icon-btn" title="Theme">🌓</button>
+        </header>
+        <div class="cards-grid">
+          <div class="card stat-card"><div class="stat-value" id="dash-words">0</div><div class="stat-label">Words</div></div>
+          <div class="card stat-card"><div class="stat-value" id="dash-hard">0</div><div class="stat-label">Hard</div></div>
+          <div class="card stat-card"><div class="stat-value" id="dash-sessions">0</div><div class="stat-label">Sessions</div></div>
+          <div class="card stat-card"><div class="stat-value" id="dash-streak">0</div><div class="stat-label">Streak</div></div>
+        </div>
+        <div class="card">
+          <h2>Quick start</h2>
+          <div class="btn-col">
+            <button class="btn primary" data-goto="upload">📷 Upload textbook page</button>
+            <button class="btn secondary" data-goto="session">▶ 5-word session</button>
+            <button class="btn secondary" data-goto="speaking">🎤 Speaking practice</button>
+            <button class="btn secondary" data-goto="listening">🎧 Listening practice</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Recent words</h2>
+          <div id="recent-words-list" class="word-chips"></div>
+        </div>
+        <div class="card install-card" id="installCard" hidden>
+          <h2>Install app</h2>
+          <p class="muted small">Add to home screen for a full-screen experience on your Galaxy A16 or any Android phone.</p>
+          <button class="btn primary" id="installBtn">Install English Buddy</button>
+        </div>
+      </section>
+
+      <section id="view-upload" class="view">
+        <header class="view-header"><h1>Upload pages</h1></header>
+        <div class="card">
+          <div class="upload-zone" id="uploadZone">
+            <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" capture="environment" multiple hidden />
+            <div class="upload-prompt">
+              <div class="upload-icon">📷</div>
+              <p>Tap to take photo or choose images</p>
+              <p class="muted small">JPG · PNG · WEBP · multiple OK</p>
+            </div>
+          </div>
+          <div id="imagePreviews" class="image-previews"></div>
+          <div class="btn-col" style="margin-top:12px">
+            <button class="btn primary" id="runOcrBtn" disabled>Extract vocabulary (OCR)</button>
+            <button class="btn secondary" id="clearImagesBtn" disabled>Clear</button>
+          </div>
+          <div id="ocrStatus" class="status-msg"></div>
+        </div>
+        <div class="card" id="ocrResultsCard" hidden>
+          <h2>Review extracted words</h2>
+          <p class="muted small">Uncertain items are marked. Edit before saving.</p>
+          <div id="ocrResults"></div>
+          <button class="btn primary" id="saveVocabBtn">Save to vocabulary</button>
+        </div>
+      </section>
+
+      <section id="view-vocabulary" class="view">
+        <header class="view-header"><h1>Vocabulary</h1></header>
+        <div class="toolbar">
+          <input type="search" id="vocabSearch" placeholder="Search…" class="input" />
+          <select id="vocabFilter" class="input">
+            <option value="all">All</option>
+            <option value="hard">Difficult</option>
+            <option value="new">New</option>
+            <option value="learned">Learned</option>
+          </select>
+        </div>
+        <div id="vocabList" class="vocab-list"></div>
+      </section>
+
+      <section id="view-session" class="view">
+        <header class="view-header"><h1>Learn session</h1></header>
+        <div id="sessionSetup" class="card">
+          <p>Short 5-word session. Difficult words appear more often.</p>
+          <button class="btn primary" id="startSessionBtn">Start session</button>
+        </div>
+        <div id="sessionActive" class="card" hidden>
+          <div class="session-progress">
+            <span id="sessionCounter">1 / 5</span>
+            <div class="progress-bar"><div id="sessionBar" style="width:20%"></div></div>
+          </div>
+          <div id="sessionCard" class="session-word-card"></div>
+          <div class="btn-row">
+            <button class="btn secondary" id="sessionPrevBtn">Prev</button>
+            <button class="btn primary" id="sessionNextBtn">Next / Got it</button>
+          </div>
+        </div>
+        <div id="sessionDone" class="card" hidden>
+          <h2>Session complete 🎉</h2>
+          <p id="sessionSummary"></p>
+          <button class="btn primary" id="sessionAgainBtn">Another session</button>
+        </div>
+      </section>
+
+      <section id="view-speaking" class="view">
+        <header class="view-header"><h1>Speaking</h1></header>
+        <div class="card">
+          <p class="muted small" id="speakStatus">Uses device microphone + browser speech recognition. Best on Chrome.</p>
+          <div id="speakWordArea" class="session-word-card">
+            <p class="muted">Start a set to begin.</p>
+          </div>
+          <div class="btn-col">
+            <button class="btn secondary" id="speakPlayBtn" disabled>🔊 Hear it</button>
+            <button class="btn primary" id="speakRecordBtn" disabled>🎤 Record & check</button>
+            <button class="btn secondary" id="speakNextBtn" disabled>Next word</button>
+          </div>
+          <div id="speakFeedback" class="feedback"></div>
+        </div>
+        <button class="btn secondary full" id="speakStartSetBtn">Start 5-word speaking set</button>
+      </section>
+
+      <section id="view-listening" class="view">
+        <header class="view-header"><h1>Listening</h1></header>
+        <div class="card">
+          <div class="speed-control">
+            <label>Speed <span id="speedLabel">1×</span></label>
+            <input type="range" id="playbackSpeed" min="0.6" max="1.4" step="0.1" value="1" />
+          </div>
+          <div id="listenArea" class="session-word-card">
+            <p class="muted">Start a set to begin.</p>
+          </div>
+          <div class="btn-col">
+            <button class="btn primary" id="listenPlayBtn" disabled>▶ Play</button>
+            <button class="btn secondary" id="listenRevealBtn" disabled>Reveal text</button>
+            <button class="btn secondary" id="listenNextBtn" disabled>Next</button>
+          </div>
+          <div id="listenAnswer" class="listen-reveal" hidden></div>
+        </div>
+        <button class="btn secondary full" id="listenStartSetBtn">Start 5-word listening set</button>
+      </section>
+
+      <section id="view-exercises" class="view">
+        <header class="view-header"><h1>Exercises</h1></header>
+        <div class="card">
+          <div class="upload-zone small" id="exerciseUploadZone">
+            <input type="file" id="exerciseFileInput" accept="image/jpeg,image/png,image/webp" capture="environment" multiple hidden />
+            <p>Take photo of exercise page</p>
+          </div>
+          <div id="exercisePreviews" class="image-previews"></div>
+          <button class="btn primary" id="runExerciseOcrBtn" disabled>Read exercise (OCR)</button>
+          <div id="exerciseStatus" class="status-msg"></div>
+        </div>
+        <div class="card" id="exerciseResultCard" hidden>
+          <h2>Exercise text</h2>
+          <div id="exerciseText" class="exercise-text"></div>
+          <p class="muted small">AI explanations need a cloud backend. For now attempt answers yourself.</p>
+          <textarea id="myAnswers" class="input" rows="3" placeholder="Your answers…"></textarea>
+          <button class="btn secondary" id="saveExerciseBtn">Save attempt</button>
+        </div>
+      </section>
+
+      <section id="view-more" class="view">
+        <header class="view-header"><h1>More</h1></header>
+        <div class="card">
+          <div class="btn-col">
+            <button class="btn secondary" data-goto="vocabulary">Vocabulary list</button>
+            <button class="btn secondary" data-goto="listening">Listening practice</button>
+            <button class="btn secondary" data-goto="exercises">Exercise solver</button>
+            <button class="btn secondary" data-goto="progress">Progress & data</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Cloud sync</h2>
+          <p class="muted small">Local-first. Optional account sync later via Supabase. Export/Import works now.</p>
+          <div id="syncStatus" class="status-msg">Not signed in · local only</div>
+          <div class="btn-col">
+            <button class="btn secondary" id="exportDataBtn">Export JSON</button>
+            <button class="btn secondary" id="importDataBtn">Import JSON</button>
+            <input type="file" id="importFile" accept="application/json" hidden />
+          </div>
+        </div>
+      </section>
+
+      <section id="view-progress" class="view">
+        <header class="view-header"><h1>Progress</h1></header>
+        <div class="cards-grid">
+          <div class="card stat-card"><div class="stat-value" id="prog-words">0</div><div class="stat-label">Words</div></div>
+          <div class="card stat-card"><div class="stat-value" id="prog-hard">0</div><div class="stat-label">Hard</div></div>
+          <div class="card stat-card"><div class="stat-value" id="prog-sessions">0</div><div class="stat-label">Sessions</div></div>
+          <div class="card stat-card"><div class="stat-value" id="prog-pron">0</div><div class="stat-label">Pron tries</div></div>
+        </div>
+        <div class="card">
+          <h2>Difficult words</h2>
+          <div id="hardWordsList" class="word-chips"></div>
+        </div>
+        <button class="btn danger full" id="resetDataBtn">Reset all data</button>
+      </section>
+    </main>
+  </div>
+
+  <div id="imgModal" class="modal">
+    <div class="modal-content">
+      <button class="modal-close" id="closeModal">×</button>
+      <img id="modalImg" src="" alt="Full size" />
+      <div class="modal-tools">
+        <button id="zoomIn">+</button>
+        <button id="zoomOut">−</button>
+        <button id="zoomReset">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="lib/tesseract/tesseract.min.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
