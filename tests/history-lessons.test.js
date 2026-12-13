@@ -126,6 +126,25 @@ test('a lesson completes only after its final step, and a quiz answer counts onc
   app.destroy();
 });
 
+test('the mind map uses curriculum branches and opens its lessons', () => {
+  globalThis.localStorage = {
+    getItem: () => null,
+    setItem: () => {}
+  };
+  const root = new FakeRoot();
+  const app = initHistoryMode(root);
+
+  root.querySelector('[data-act="mindmap"]').dispatch('click');
+  assert.match(root.html, /hist-map-root/);
+  assert.match(root.html, /مصر بين الماضي والحاضر/);
+  const lesson = root.querySelectorAll('[data-lesson]')[0];
+  const lessonId = lesson.dataset.lesson;
+  lesson.dispatch('click');
+  assert.match(root.html, new RegExp(findLesson(lessonId).lesson.title));
+
+  app.destroy();
+});
+
 test('JSON backups include History progress, older backups preserve it, and reset clears it', async () => {
   const values = new Map();
   globalThis.localStorage = {

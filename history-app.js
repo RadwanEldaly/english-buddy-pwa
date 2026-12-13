@@ -28,6 +28,7 @@ export function initHistoryMode(root) {
     root.lang = 'ar';
     if (view === 'hub') renderHub();
     else if (view === 'sources') renderSources();
+    else if (view === 'mindmap') renderMindmap();
     else if (view === 'lesson') renderLesson();
     else if (view === 'flash') renderFlash();
     else if (view === 'revise') renderRevise();
@@ -56,6 +57,7 @@ export function initHistoryMode(root) {
       '<p class="small">' + stats.done + ' / ' + stats.total + ' درس مكتمل (' + stats.pct + '%)</p>' + resumeHtml +
       '<div class="btn-col" style="margin-top:10px">' +
       '<button class="btn secondary" data-act="sources">📚 المصادر الرسمية والمراجع</button>' +
+      '<button class="btn secondary" data-act="mindmap">🗺️ خريطة الدروس</button>' +
       '<button class="btn secondary" data-act="flash">🃏 بطاقات المراجعة</button>' +
       '<button class="btn secondary" data-act="revise">🔁 مراجعة سريعة</button></div></div>' +
       '<p class="muted small" style="margin:8px 12px">شرح تفاعلي خطوة بخطوة — ليس نسخة حرفية من كتاب الوزارة.</p>' + unitsHtml;
@@ -67,6 +69,7 @@ export function initHistoryMode(root) {
       window.dispatchEvent(new CustomEvent('eb-mode', { detail: 'gate' }));
     });
     root.querySelector('[data-act="sources"]')?.addEventListener('click', () => { view = 'sources'; render(); });
+    root.querySelector('[data-act="mindmap"]')?.addEventListener('click', () => { view = 'mindmap'; render(); });
     root.querySelector('[data-act="flash"]')?.addEventListener('click', () => startFlash());
     root.querySelector('[data-act="revise"]')?.addEventListener('click', () => { view = 'revise'; render(); });
     root.querySelector('[data-act="resume"]')?.addEventListener('click', () => {
@@ -85,6 +88,24 @@ export function initHistoryMode(root) {
     root.querySelector('[data-act="back"]')?.addEventListener('click', () => { view = 'hub'; render(); });
     root.querySelector('[data-act="refresh-note"]')?.addEventListener('click', () => {
       root.querySelector('#srcNote').textContent = 'القائمة مبنية على إعلانات الوزارة لعام 2026/2027. للتحميل الرسمي: المكتبة الإلكترونية.';
+    });
+  }
+
+  function renderMindmap() {
+    const parts = [...new Set(UNITS.map((unit) => unit.part))];
+    const branches = parts.map((part) => {
+      const units = UNITS.filter((unit) => unit.part === part);
+      return '<section class="hist-map-part"><h2>الجزء ' + part + '</h2>' +
+        units.map((unit) => '<div class="hist-map-unit"><h3>' + unit.title + '</h3><div class="hist-map-lessons">' +
+          unit.lessons.map((lesson) => '<button class="hist-map-lesson" data-lesson="' + lesson.id + '">' + lesson.title + '</button>').join('') +
+          '</div></div>').join('') + '</section>';
+    }).join('');
+    root.innerHTML = '<header class="view-header"><button class="icon-btn" data-act="back">→</button><h1>خريطة الدروس</h1></header>' +
+      '<div class="hist-mindmap"><div class="hist-map-root">منهج التاريخ<span>' + UNITS.length + ' وحدات · ' + lessons.length + ' درس في التطبيق</span></div>' +
+      branches + '</div>';
+    root.querySelector('[data-act="back"]')?.addEventListener('click', () => { view = 'hub'; render(); });
+    root.querySelectorAll('[data-lesson]').forEach((btn) => {
+      btn.addEventListener('click', () => openLesson(btn.dataset.lesson, 0));
     });
   }
 

@@ -34,3 +34,24 @@
   display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 999px;
   background: #0f766e; color: #fff;
 }
+.hist-mindmap { display: flex; flex-direction: column; gap: 12px; }
+.hist-map-root {
+  padding: 14px; border: 2px solid #0f766e; border-radius: 14px;
+  background: var(--card, #1e293b); text-align: center; font-weight: 700;
+}
+.hist-map-root span { display: block; margin-top: 4px; font-size: 12px; font-weight: 400; opacity: 0.75; }
+.hist-map-part {
+  margin-inline-start: 10px; padding-inline-start: 12px;
+  border-inline-start: 2px solid #0f766e;
+}
+.hist-map-part h2 { margin: 0 0 8px; font-size: 14px; color: #5eead4; }
+.hist-map-unit {
+  margin-inline-start: 8px; padding: 8px 10px;
+  border-inline-start: 1px solid var(--border, #1e293b);
+}
+.hist-map-unit h3 { margin: 0 0 7px; font-size: 13px; }
+.hist-map-lessons { display: flex; flex-wrap: wrap; gap: 6px; }
+.hist-map-lesson {
+  padding: 6px 9px; border: 1px solid var(--border, #1e293b); border-radius: 999px;
+  background: var(--card, #1e293b); color: inherit; font: inherit; font-size: 12px; cursor: pointer;
+}
