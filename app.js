@@ -16,7 +16,7 @@ import { pickSessionWords, updateStreak, applyPronunciationResult } from './shar
   };
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => document.querySelectorAll(s);
-  const escapeHtml = (str) => !str ? '' : String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const escapeHtml = (str) => !str ? '' : String(str).replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>').replace(/"/g,'"');
 
   function showView(name) {
     $$('.view').forEach(v => v.classList.remove('active'));
@@ -58,11 +58,18 @@ import { pickSessionWords, updateStreak, applyPronunciationResult } from './shar
 
   const uploadZone = $('#uploadZone');
   const fileInput = $('#fileInput');
-  uploadZone.addEventListener('click', () => fileInput.click());
+  const cameraInput = $('#cameraInput');
+  uploadZone.addEventListener('click', (e) => {
+    if (e.target.closest('button')) return;
+    fileInput.click();
+  });
+  $('#pickGalleryBtn')?.addEventListener('click', (e) => { e.stopPropagation(); fileInput.click(); });
+  $('#takePhotoBtn')?.addEventListener('click', (e) => { e.stopPropagation(); cameraInput?.click(); });
   uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('dragover'); });
   uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
   uploadZone.addEventListener('drop', e => { e.preventDefault(); uploadZone.classList.remove('dragover'); handleFiles(e.dataTransfer.files, 'vocab'); });
-  fileInput.addEventListener('change', () => handleFiles(fileInput.files, 'vocab'));
+  fileInput.addEventListener('change', () => { handleFiles(fileInput.files, 'vocab'); fileInput.value = ''; });
+  cameraInput?.addEventListener('change', () => { handleFiles(cameraInput.files, 'vocab'); cameraInput.value = ''; });
 
   function handleFiles(fileList, type) {
     const files = Array.from(fileList).filter(f => ['image/jpeg','image/png','image/webp'].includes(f.type));
@@ -311,8 +318,12 @@ import { pickSessionWords, updateStreak, applyPronunciationResult } from './shar
 
   const exZone = $('#exerciseUploadZone');
   const exInput = $('#exerciseFileInput');
-  exZone?.addEventListener('click', () => exInput.click());
-  exInput?.addEventListener('change', () => handleFiles(exInput.files, 'exercise'));
+  const exCam = $('#exerciseCameraInput');
+  exZone?.addEventListener('click', (e) => { if (e.target.closest('button')) return; exInput?.click(); });
+  $('#exGalleryBtn')?.addEventListener('click', (e) => { e.stopPropagation(); exInput?.click(); });
+  $('#exCameraBtn')?.addEventListener('click', (e) => { e.stopPropagation(); exCam?.click(); });
+  exInput?.addEventListener('change', () => { handleFiles(exInput.files, 'exercise'); exInput.value = ''; });
+  exCam?.addEventListener('change', () => { handleFiles(exCam.files, 'exercise'); exCam.value = ''; });
   $('#runExerciseOcrBtn')?.addEventListener('click', async () => {
     const results = await doOcr(state.exerciseImages, $('#exerciseStatus'));
     $('#exerciseText').textContent = results.map(r => r.text || '').join('\n\n---\n\n') || '(No text)';
