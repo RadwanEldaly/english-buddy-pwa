@@ -109,7 +109,9 @@ export async function saveState(state) {
 
 export async function exportJSON(state) {
   return JSON.stringify({
-    ...state,
+    vocabulary: state.vocabulary || [],
+    progress: state.progress || createProgress(),
+    exercises: state.exercises || [],
     historyProgress: loadHistoryProgress(),
     exportedAt: new Date().toISOString(),
     version: 1

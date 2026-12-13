@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
+import { File } from 'node:buffer';
 import { findLesson } from '../shared/history/curriculum.js';
 import { initHistoryMode } from '../history-app.js';
 import { importJSON, exportJSON } from '../shared/storage.js';
@@ -153,4 +154,22 @@ test('JSON backups include History progress, older backups preserve it, and rese
     resume: null,
     quizStats: { correct: 0, wrong: 0 }
   });
+});
+
+test('JSON backups omit transient uploaded Files and blob URLs', async () => {
+  const uploadedFile = new File(['image data'], 'page.jpg', { type: 'image/jpeg' });
+  const backup = JSON.parse(await exportJSON({
+    vocabulary: [],
+    progress: {},
+    exercises: [],
+    images: [{ file: uploadedFile, url: 'blob:temporary-url' }],
+    exerciseImages: [{ file: uploadedFile, url: 'blob:temporary-url' }],
+    session: { words: [], index: 0 }
+  }));
+
+  assert.equal(Object.hasOwn(backup, 'images'), false);
+  assert.equal(Object.hasOwn(backup, 'exerciseImages'), false);
+  assert.equal(Object.hasOwn(backup, 'session'), false);
+  assert.equal(JSON.stringify(backup).includes('temporary-url'), false);
+  assert.equal(JSON.stringify(backup).includes('page.jpg'), false);
 });
