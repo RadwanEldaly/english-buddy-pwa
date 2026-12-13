@@ -39,6 +39,9 @@ import { initHistoryMode } from './history-app.js';
   document.getElementById('modeEnglish')?.addEventListener('click', showEnglish);
   document.getElementById('modeHistory')?.addEventListener('click', showHistory);
 
+  document.getElementById('dashToHistory')?.addEventListener('click', showHistory);
+  document.getElementById('moreToHistory')?.addEventListener('click', showHistory);
+
   window.addEventListener('eb-mode', (e) => {
     if (e.detail === 'english') showEnglish();
     if (e.detail === 'gate') showGate();

@@ -1,0 +1,36 @@
+/* History Study mode */
+#modeGate {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--bg, #0f172a);
+  color: var(--text, #e2e8f0);
+}
+.mode-gate-inner { width: 100%; max-width: 360px; text-align: center; }
+.mode-gate-inner h1 { margin: 12px 0 6px; font-size: 22px; }
+.history-root {
+  min-height: 100dvh;
+  padding: 12px 12px 24px;
+  padding-bottom: calc(24px + env(safe-area-inset-bottom, 0));
+  background: var(--bg, #0f172a);
+  color: var(--text, #e2e8f0);
+  max-width: 560px;
+  margin: 0 auto;
+}
+.history-root .view-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.history-root .view-header h1 { flex: 1; font-size: 18px; }
+.hist-unit-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+.hist-unit-head h3 { font-size: 15px; margin: 0; }
+.hist-lessons { display: flex; flex-direction: column; gap: 6px; }
+.hist-lesson-btn {
+  text-align: right; width: 100%; padding: 10px 12px; border-radius: 10px;
+  border: 1px solid var(--border, #1e293b); background: var(--card, #1e293b);
+  color: inherit; font-size: 13px; cursor: pointer;
+}
+.hist-lesson-btn .badge { margin-left: 8px; opacity: 0.8; }
+.hist-source-type {
+  display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 999px;
+  background: #0f766e; color: #fff;
+}
