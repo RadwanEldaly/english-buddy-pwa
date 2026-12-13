@@ -72,7 +72,10 @@ import { pickSessionWords, updateStreak, applyPronunciationResult } from './shar
   cameraInput?.addEventListener('change', () => { handleFiles(cameraInput.files, 'vocab'); cameraInput.value = ''; });
 
   function handleFiles(fileList, type) {
-    const files = Array.from(fileList).filter(f => ['image/jpeg','image/png','image/webp'].includes(f.type));
+    const files = Array.from(fileList).filter(f => {
+      if (f.type && f.type.startsWith('image/')) return true;
+      return /\.(jpe?g|png|webp|gif|bmp|heic|heif|tiff?|avif|svg)$/i.test(f.name || '');
+    });
     files.forEach(file => {
       const id = Date.now() + Math.random().toString(36).slice(2, 7);
       const url = URL.createObjectURL(file);
