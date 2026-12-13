@@ -87,9 +87,12 @@
         </div>
         <div class="card" id="ocrResultsCard" hidden>
           <h2>Review extracted words</h2>
-          <p class="muted small">Uncertain items are marked. Edit before saving. Delete junk rows.</p>
+          <p class="muted small">Uncertain items are marked. Edit Arabic meanings, delete junk, then save.</p>
           <div id="ocrResults"></div>
-          <button class="btn primary" id="saveVocabBtn">Save to vocabulary</button>
+          <div class="btn-col" style="margin-top:8px">
+            <button class="btn secondary" id="clearUncertainBtn" type="button">Remove uncertain rows</button>
+            <button class="btn primary" id="saveVocabBtn">Save to vocabulary</button>
+          </div>
           <div style="margin-top:16px" hidden>
             <h3 style="font-size:14px;margin-bottom:6px">OCR raw text</h3>
             <pre id="ocrRawText" class="exercise-text" style="max-height:180px;overflow:auto;white-space:pre-wrap;font-size:12px"></pre>
