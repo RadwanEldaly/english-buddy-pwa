@@ -1,10 +1,11 @@
 /* English Buddy PWA Service Worker */
-const CACHE = 'eb-v5';
+const CACHE = 'eb-v6';
 const PRECACHE = [
   '/',
   '/index.html',
   '/styles.css',
   '/app.js',
+  '/heic-bridge.js',
   '/manifest.webmanifest',
   '/icons/icon.svg',
   '/shared/models.js',
