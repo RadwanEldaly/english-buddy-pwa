@@ -108,7 +108,7 @@ export function initHistoryMode(root) {
       return;
     }
     const step = steps[stepIndex];
-    progress = setLessonStep(progress, lesson.id, stepIndex, steps.length);
+    progress = setLessonStep(progress, lesson.id, stepIndex);
     const pct = Math.round(((stepIndex + 1) / steps.length) * 100);
     let body = '';
     if (step.type === 'explain') {
@@ -122,8 +122,11 @@ export function initHistoryMode(root) {
       '<div class="card"><p class="muted small">' + unit.title + ' · خطوة ' + (stepIndex + 1) + ' / ' + steps.length + '</p><div class="progress-bar"><div style="width:' + pct + '%"></div></div></div><div class="card">' + body + '</div>';
     root.querySelector('[data-act="back"]')?.addEventListener('click', () => { view = 'hub'; render(); });
     root.querySelector('[data-act="next"]')?.addEventListener('click', () => { stepIndex++; render(); });
+    let answerRecorded = false;
     root.querySelectorAll('.quiz-opt').forEach((btn) => {
       btn.addEventListener('click', () => {
+        if (answerRecorded) return;
+        answerRecorded = true;
         const i = +btn.dataset.i;
         const ok = i === step.answer;
         progress = recordAnswer(progress, lesson.id, ok);

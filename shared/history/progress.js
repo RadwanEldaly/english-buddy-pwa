@@ -29,12 +29,11 @@ export function getLessonState(p, lessonId) {
   return p.lessons[lessonId] || { status: 'new', stepIndex: 0, correct: 0, wrong: 0, lastAt: null };
 }
 
-export function setLessonStep(p, lessonId, stepIndex, totalSteps) {
+export function setLessonStep(p, lessonId, stepIndex) {
   const st = getLessonState(p, lessonId);
   st.stepIndex = stepIndex;
   st.lastAt = Date.now();
-  if (stepIndex >= totalSteps - 1) st.status = 'completed';
-  else st.status = 'in_progress';
+  st.status = 'in_progress';
   p.lessons[lessonId] = st;
   p.resume = { lessonId, stepIndex };
   saveHistoryProgress(p);
