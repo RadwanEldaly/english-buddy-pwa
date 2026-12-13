@@ -112,6 +112,9 @@ function isGoodWord(w) {
   return /^[A-Za-z][A-Za-z\-']{2,28}$/.test(c);
 }
 
+/**
+ * Core: split two-column OCR by | and parse "word (pos) arabic"
+ */
 export function parseOcrToVocabulary(results) {
   const items = [];
   const seen = new Set();
@@ -145,11 +148,11 @@ export function parseOcrToVocabulary(results) {
 
   const POS = '(?:adj|n|v|adv|prep|npl|phr\\.?v\\.?)';
   const posRe = new RegExp(
-    `([A-Za-z][A-Za-z\\-']{2,28})\\s*\\(\\s*${POS}\\s*\\)\\s*(.*)$`,
+    '([A-Za-z][A-Za-z\\-\']{2,28})\\s*\\(\\s*' + POS + '\\s*\\)\\s*(.*)$',
     'i'
   );
   const edRe = new RegExp(
-    `([A-Za-z]{3,22})\\s*\\(\\s*e?d\\s*\\)\\s*(?:\\(?\\s*v\\s*\\)?)?\\s*(.*)$`,
+    '([A-Za-z]{3,22})\\s*\\(\\s*e?d\\s*\\)\\s*(?:\\(?\\s*v\\s*\\)?)?\\s*(.*)$',
     'i'
   );
 
@@ -157,7 +160,7 @@ export function parseOcrToVocabulary(results) {
     if (!res || !res.text) return;
     let text = res.text;
 
-    for (const re of [/Exercise\\s+On\\s+Vocabulary/i, /Choose\\s+the\\s+correct\\s+answer/i, /Echoes\\s+of\\s+the\\s+Past/i]) {
+    for (const re of [/Exercise\s+On\s+Vocabulary/i, /Choose\s+the\s+correct\s+answer/i, /Echoes\s+of\s+the\s+Past/i]) {
       const idx = text.search(re);
       if (idx > 60) {
         text = text.slice(0, idx);
@@ -165,12 +168,12 @@ export function parseOcrToVocabulary(results) {
       }
     }
 
-    text = text.replace(/[\\uFF5C\\u2502\\u2503]/g, '|');
+    text = text.replace(/[\uFF5C\u2502\u2503]/g, '|');
 
-    const lines = text.split(/\\n+/).map((l) => l.trim()).filter(Boolean);
+    const lines = text.split(/\n+/).map((l) => l.trim()).filter(Boolean);
 
     lines.forEach((line) => {
-      const parts = line.split(/\\s*\\|\\s*/);
+      const parts = line.split(/\s*\|\s*/);
       parts.forEach((part) => {
         part = part.trim();
         if (!part || !/[A-Za-z]/.test(part)) return;
@@ -185,14 +188,15 @@ export function parseOcrToVocabulary(results) {
           add(m[1], m[2], { source: 'ocr-ed' });
           return;
         }
-        m = part.match(/^([A-Za-z][A-Za-z\\-']{2,28})\\s+([\\u0600-\\u06FF].+)$/);
+        m = part.match(/^([A-Za-z][A-Za-z\-']{2,28})\s+([\u0600-\u06FF].+)$/);
         if (m) {
           add(m[1], m[2], { source: 'ocr-pair' });
         }
       });
     });
 
-    for (const m of text.matchAll(new RegExp(`\\b([A-Za-z][A-Za-z\\-']{2,28})\\s*\\(\\s*${POS}\\s*\\)`, 'gi'))) {
+    const scanRe = new RegExp('\\b([A-Za-z][A-Za-z\\-\']{2,28})\\s*\\(\\s*' + POS + '\\s*\\)', 'gi');
+    for (const m of text.matchAll(scanRe)) {
       add(m[1], '', { source: 'ocr-pos-scan' });
     }
   });
@@ -207,9 +211,9 @@ export function parseOcrToVocabulary(results) {
 export function joinOcrText(results) {
   return (results || [])
     .map((r, i) => {
-      if (r.error) return `[Image ${i + 1}] Error: ${r.error}`;
+      if (r.error) return '[Image ' + (i + 1) + '] Error: ' + r.error;
       const t = (r.text || '').trim();
-      return t ? `[Image ${i + 1}]\\n${t}` : `[Image ${i + 1}]\\n(no text recognized)`;
+      return t ? '[Image ' + (i + 1) + ']\n' + t : '[Image ' + (i + 1) + ']\n(no text recognized)';
     })
-    .join('\\n\\n---\\n\\n');
+    .join('\n\n---\n\n');
 }
