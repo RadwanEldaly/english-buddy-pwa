@@ -5,14 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1" />
   <meta name="theme-color" content="#0f766e" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="EngBuddy" />
   <meta name="description" content="English learning + Egyptian history study" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="icons/icon.svg" />
   <title>English Buddy</title>
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="history-styles.css" />
 </head>
 <body>
   <div id="modeGate" hidden>
@@ -25,15 +23,12 @@
       <p class="muted small" style="margin-top:14px">ثانية ثانوي بكالوريا مصرية 2026–2027</p>
     </div>
   </div>
-
   <div id="historyRoot" class="history-root" hidden></div>
-
   <div id="splash">
     <div class="splash-icon">E</div>
     <div class="splash-title">English Buddy</div>
     <div class="splash-sub">Loading…</div>
   </div>
-
   <div id="app" hidden>
     <nav class="bottom-nav">
       <button data-view="dashboard" class="nav-btn active"><span>⌂</span><small>Home</small></button>
@@ -64,14 +59,10 @@
             <button class="btn secondary" id="dashToHistory">📜 دراسة التاريخ</button>
           </div>
         </div>
-        <div class="card">
-          <h2>Recent words</h2>
-          <div id="recent-words-list" class="word-chips"></div>
-        </div>
+        <div class="card"><h2>Recent words</h2><div id="recent-words-list" class="word-chips"></div></div>
         <div class="card install-card" id="installCard" hidden>
           <h2>Install app</h2>
-          <p class="muted small">Add to home screen on Android.</p>
-          <button class="btn primary" id="installBtn">Install English Buddy</button>
+          <button class="btn primary" id="installBtn">Install</button>
         </div>
       </section>
       <section id="view-upload" class="view">
@@ -80,15 +71,11 @@
           <div class="upload-zone" id="uploadZone">
             <input type="file" id="fileInput" accept="image/*" multiple hidden />
             <input type="file" id="cameraInput" accept="image/*" capture="environment" multiple hidden />
-            <div class="upload-prompt">
-              <div class="upload-icon">📷</div>
-              <p>Add photos or take a new one</p>
-              <p class="muted small">Any image type · HEIC OK</p>
-            </div>
+            <div class="upload-prompt"><div class="upload-icon">📷</div><p>Add photos</p></div>
           </div>
           <div class="btn-col" style="margin-top:10px">
-            <button type="button" class="btn secondary" id="pickGalleryBtn">🖼️ Choose from gallery</button>
-            <button type="button" class="btn secondary" id="takePhotoBtn">📷 Take photo</button>
+            <button type="button" class="btn secondary" id="pickGalleryBtn">Gallery</button>
+            <button type="button" class="btn secondary" id="takePhotoBtn">Camera</button>
           </div>
           <div id="imagePreviews" class="image-previews"></div>
           <div class="btn-col" style="margin-top:12px">
@@ -99,15 +86,13 @@
         </div>
         <div class="card" id="ocrResultsCard" hidden>
           <h2>Review extracted words</h2>
-          <p class="muted small">Edit Arabic meanings, delete junk, then save.</p>
           <div id="ocrResults"></div>
           <div class="btn-col" style="margin-top:8px">
-            <button class="btn secondary" id="clearUncertainBtn" type="button">Remove uncertain rows</button>
-            <button class="btn primary" id="saveVocabBtn">Save to vocabulary</button>
+            <button class="btn secondary" id="clearUncertainBtn" type="button">Remove uncertain</button>
+            <button class="btn primary" id="saveVocabBtn">Save</button>
           </div>
           <div style="margin-top:16px" hidden>
-            <h3 style="font-size:14px;margin-bottom:6px">OCR raw text</h3>
-            <pre id="ocrRawText" class="exercise-text" style="max-height:180px;overflow:auto;white-space:pre-wrap;font-size:12px"></pre>
+            <pre id="ocrRawText" class="exercise-text" style="max-height:180px;overflow:auto;font-size:12px"></pre>
           </div>
         </div>
       </section>
@@ -116,67 +101,48 @@
         <div class="toolbar">
           <input type="search" id="vocabSearch" placeholder="Search…" class="input" />
           <select id="vocabFilter" class="input">
-            <option value="all">All</option>
-            <option value="hard">Difficult</option>
-            <option value="new">New</option>
-            <option value="learned">Learned</option>
+            <option value="all">All</option><option value="hard">Difficult</option><option value="new">New</option><option value="learned">Learned</option>
           </select>
         </div>
         <div id="vocabList" class="vocab-list"></div>
       </section>
       <section id="view-session" class="view">
         <header class="view-header"><h1>Learn session</h1></header>
-        <div id="sessionSetup" class="card">
-          <p>Short 5-word session.</p>
-          <button class="btn primary" id="startSessionBtn">Start session</button>
-        </div>
+        <div id="sessionSetup" class="card"><button class="btn primary" id="startSessionBtn">Start session</button></div>
         <div id="sessionActive" class="card" hidden>
-          <div class="session-progress">
-            <span id="sessionCounter">1 / 5</span>
-            <div class="progress-bar"><div id="sessionBar" style="width:20%"></div></div>
-          </div>
+          <div class="session-progress"><span id="sessionCounter">1 / 5</span><div class="progress-bar"><div id="sessionBar" style="width:20%"></div></div></div>
           <div id="sessionCard" class="session-word-card"></div>
-          <div class="btn-row">
-            <button class="btn secondary" id="sessionPrevBtn">Prev</button>
-            <button class="btn primary" id="sessionNextBtn">Next / Got it</button>
-          </div>
+          <div class="btn-row"><button class="btn secondary" id="sessionPrevBtn">Prev</button><button class="btn primary" id="sessionNextBtn">Next</button></div>
         </div>
-        <div id="sessionDone" class="card" hidden>
-          <h2>Session complete</h2>
-          <p id="sessionSummary"></p>
-          <button class="btn primary" id="sessionAgainBtn">Another session</button>
-        </div>
+        <div id="sessionDone" class="card" hidden><h2>Done</h2><p id="sessionSummary"></p><button class="btn primary" id="sessionAgainBtn">Again</button></div>
       </section>
       <section id="view-speaking" class="view">
         <header class="view-header"><h1>Speaking</h1></header>
         <div class="card">
-          <p class="muted small" id="speakStatus">Microphone + speech recognition (Chrome best).</p>
-          <div id="speakWordArea" class="session-word-card"><p class="muted">Start a set.</p></div>
+          <p class="muted small" id="speakStatus">Chrome recommended</p>
+          <div id="speakWordArea" class="session-word-card"></div>
           <div class="btn-col">
-            <button class="btn secondary" id="speakPlayBtn" disabled>Hear it</button>
-            <button class="btn primary" id="speakRecordBtn" disabled>Record & check</button>
-            <button class="btn secondary" id="speakNextBtn" disabled>Next word</button>
+            <button class="btn secondary" id="speakPlayBtn" disabled>Hear</button>
+            <button class="btn primary" id="speakRecordBtn" disabled>Record</button>
+            <button class="btn secondary" id="speakNextBtn" disabled>Next</button>
           </div>
           <div id="speakFeedback" class="feedback"></div>
         </div>
-        <button class="btn secondary full" id="speakStartSetBtn">Start 5-word speaking set</button>
+        <button class="btn secondary full" id="speakStartSetBtn">Start set</button>
       </section>
       <section id="view-listening" class="view">
         <header class="view-header"><h1>Listening</h1></header>
         <div class="card">
-          <div class="speed-control">
-            <label>Speed <span id="speedLabel">1×</span></label>
-            <input type="range" id="playbackSpeed" min="0.6" max="1.4" step="0.1" value="1" />
-          </div>
-          <div id="listenArea" class="session-word-card"><p class="muted">Start a set.</p></div>
+          <div class="speed-control"><label>Speed <span id="speedLabel">1×</span></label><input type="range" id="playbackSpeed" min="0.6" max="1.4" step="0.1" value="1" /></div>
+          <div id="listenArea" class="session-word-card"></div>
           <div class="btn-col">
             <button class="btn primary" id="listenPlayBtn" disabled>Play</button>
-            <button class="btn secondary" id="listenRevealBtn" disabled>Reveal text</button>
+            <button class="btn secondary" id="listenRevealBtn" disabled>Reveal</button>
             <button class="btn secondary" id="listenNextBtn" disabled>Next</button>
           </div>
           <div id="listenAnswer" class="listen-reveal" hidden></div>
         </div>
-        <button class="btn secondary full" id="listenStartSetBtn">Start listening set</button>
+        <button class="btn secondary full" id="listenStartSetBtn">Start set</button>
       </section>
       <section id="view-exercises" class="view">
         <header class="view-header"><h1>Exercises</h1></header>
@@ -191,14 +157,13 @@
             <button type="button" class="btn secondary" id="exCameraBtn">Camera</button>
           </div>
           <div id="exercisePreviews" class="image-previews"></div>
-          <button class="btn primary" id="runExerciseOcrBtn" disabled>Read exercise (OCR)</button>
+          <button class="btn primary" id="runExerciseOcrBtn" disabled>OCR</button>
           <div id="exerciseStatus" class="status-msg"></div>
         </div>
         <div class="card" id="exerciseResultCard" hidden>
-          <h2>Exercise text</h2>
           <div id="exerciseText" class="exercise-text"></div>
-          <textarea id="myAnswers" class="input" rows="3" placeholder="Your answers…"></textarea>
-          <button class="btn secondary" id="saveExerciseBtn">Save attempt</button>
+          <textarea id="myAnswers" class="input" rows="3"></textarea>
+          <button class="btn secondary" id="saveExerciseBtn">Save</button>
         </div>
       </section>
       <section id="view-more" class="view">
@@ -213,12 +178,10 @@
           </div>
         </div>
         <div class="card">
-          <h2>Cloud sync</h2>
-          <p class="muted small">Local-first. Export/Import works now.</p>
-          <div id="syncStatus" class="status-msg">Not signed in · local only</div>
+          <div id="syncStatus" class="status-msg">Local only</div>
           <div class="btn-col">
-            <button class="btn secondary" id="exportDataBtn">Export JSON</button>
-            <button class="btn secondary" id="importDataBtn">Import JSON</button>
+            <button class="btn secondary" id="exportDataBtn">Export</button>
+            <button class="btn secondary" id="importDataBtn">Import</button>
             <input type="file" id="importFile" accept="application/json" hidden />
           </div>
         </div>
@@ -229,29 +192,20 @@
           <div class="card stat-card"><div class="stat-value" id="prog-words">0</div><div class="stat-label">Words</div></div>
           <div class="card stat-card"><div class="stat-value" id="prog-hard">0</div><div class="stat-label">Hard</div></div>
           <div class="card stat-card"><div class="stat-value" id="prog-sessions">0</div><div class="stat-label">Sessions</div></div>
-          <div class="card stat-card"><div class="stat-value" id="prog-pron">0</div><div class="stat-label">Pron tries</div></div>
+          <div class="card stat-card"><div class="stat-value" id="prog-pron">0</div><div class="stat-label">Pron</div></div>
         </div>
-        <div class="card">
-          <h2>Difficult words</h2>
-          <div id="hardWordsList" class="word-chips"></div>
-        </div>
-        <button class="btn danger full" id="resetDataBtn">Reset all data</button>
+        <div class="card"><div id="hardWordsList" class="word-chips"></div></div>
+        <button class="btn danger full" id="resetDataBtn">Reset</button>
       </section>
     </main>
   </div>
-
   <div id="imgModal" class="modal">
     <div class="modal-content">
       <button class="modal-close" id="closeModal">×</button>
-      <img id="modalImg" src="" alt="Full size" />
-      <div class="modal-tools">
-        <button id="zoomIn">+</button>
-        <button id="zoomOut">−</button>
-        <button id="zoomReset">Reset</button>
-      </div>
+      <img id="modalImg" src="" alt="" />
+      <div class="modal-tools"><button id="zoomIn">+</button><button id="zoomOut">−</button><button id="zoomReset">Reset</button></div>
     </div>
   </div>
-
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
   <script type="module" src="app.js"></script>
