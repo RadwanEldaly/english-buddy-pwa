@@ -420,7 +420,6 @@ import { pickSessionWords, updateStreak, applyPronunciationResult } from './shar
     }
     setTimeout(() => {
       $('#splash')?.classList.add('hide');
-      $('#app').hidden = false;
       setTimeout(() => $('#splash')?.remove(), 400);
     }, 500);
     showView('dashboard');

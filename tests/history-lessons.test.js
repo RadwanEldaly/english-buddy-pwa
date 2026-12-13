@@ -4,6 +4,7 @@ import { File } from 'node:buffer';
 import { findLesson, SOURCES } from '../shared/history/curriculum.js';
 import { findTutorMatches } from '../shared/history/tutor.js';
 import { initHistoryMode } from '../history-app.js';
+import { parseOcrToVocabulary } from '../shared/ocr.js';
 import { importJSON, exportJSON } from '../shared/storage.js';
 import {
   dueFlashcards, loadHistoryProgress, resetHistoryProgress, saveHistoryProgress, scheduleFlashcard
@@ -16,6 +17,7 @@ class FakeElement {
     this.dataset = dataset;
     this.handlers = {};
     this.disabled = false;
+    this.hidden = false;
     this.children = [];
   }
 
@@ -51,7 +53,12 @@ class FakeRoot extends FakeElement {
     if (selector.startsWith('#')) {
       const id = selector.slice(1);
       if (!this.html.includes(`id="${id}"`)) return null;
-      if (!this.elements.has(selector)) this.elements.set(selector, new FakeElement());
+      if (!this.elements.has(selector)) {
+        const element = new FakeElement();
+        const markup = this.html.match(new RegExp(`<[^>]*\\bid="${id}"[^>]*>`))?.[0] || '';
+        element.hidden = /\shidden(?:\s|>|\/)/.test(markup);
+        this.elements.set(selector, element);
+      }
       return this.elements.get(selector);
     }
     const action = selector.match(/^\[data-act="([^"]+)"\]$/)?.[1];
@@ -74,6 +81,12 @@ class FakeRoot extends FakeElement {
     if (selector === '[data-lesson]') {
       const elements = [...this.html.matchAll(/data-lesson="([^"]+)"/g)]
         .map((match) => new FakeElement({ lesson: match[1] }));
+      this.elements.set(selector, elements);
+      return elements;
+    }
+    if (selector === '[data-q]') {
+      const elements = [...this.html.matchAll(/<button\b[^>]*data-q="([^"]+)"[^>]*>/g)]
+        .map((match) => new FakeElement({ q: match[1] }));
       this.elements.set(selector, elements);
       return elements;
     }
@@ -185,6 +198,16 @@ test('local tutor UI searches on-device and links the official books', () => {
   app.destroy();
 });
 
+test('English OCR parsing extracts unique bilingual vocabulary entries', () => {
+  const words = parseOcrToVocabulary([{
+    text: 'avenue (n) طريق - ممر | brilliant (adj) رائع\navenue (n) شارع'
+  }]);
+
+  assert.deepEqual(words.map((item) => item.word).sort(), ['avenue', 'brilliant']);
+  assert.equal(words.find((item) => item.word === 'avenue').meaning, 'طريق - ممر');
+  assert.equal(words.find((item) => item.word === 'brilliant').meaning, 'رائع');
+});
+
 test('JSON backups include History progress, older backups preserve it, and reset clears it', async () => {
   const values = new Map();
   globalThis.localStorage = {
@@ -272,4 +295,35 @@ test('flashcard ratings use distinct, bounded review intervals', () => {
   assert.equal(progress.flashcards.card.box, 4);
   assert.throws(() => scheduleFlashcard(progress, 'card', 3), RangeError);
   assert.equal(dueFlashcards(progress, [{ id: 'unseen' }]).length, 1);
+});
+
+test('flashcard ratings stay hidden until reveal and persist all rating choices', () => {
+  const values = new Map();
+  globalThis.localStorage = {
+    getItem: (key) => values.get(key) ?? null,
+    setItem: (key, value) => values.set(key, value)
+  };
+  globalThis.document = {
+    createElement: () => new FakeElement()
+  };
+
+  const root = new FakeRoot();
+  const app = initHistoryMode(root);
+  root.querySelector('[data-act="flash"]').dispatch('click');
+
+  [0, 1, 2].forEach((quality, index) => {
+    assert.equal(root.querySelector('#flashActions').hidden, true);
+    root.querySelector('#flashCard').dispatch('click');
+    assert.equal(root.querySelector('#flashActions').hidden, false);
+
+    const rating = root.querySelectorAll('[data-q]').find((button) => button.dataset.q === String(quality));
+    assert.ok(rating);
+    rating.dispatch('click');
+
+    const saved = JSON.parse(values.get(PROGRESS_KEY));
+    assert.equal(Object.keys(saved.flashcards).length, index + 1);
+    assert.ok(Object.values(saved.flashcards).every((state) => state.nextReview > Date.now()));
+  });
+
+  app.destroy();
 });
