@@ -4,7 +4,7 @@
 import { createWord, createProgress } from './shared/models.js';
 import { loadState, saveState, exportJSON, importJSON } from './shared/storage.js';
 import { speakText, getSpeechRecognition, evaluatePronunciation, isSpeechRecognitionAvailable } from './shared/speech.js';
-import { runTesseract, parseOcrToVocabulary } from './shared/ocr.js';
+import { runTesseract, parseOcrToVocabulary, joinOcrText } from './shared/ocr.js';
 import { pickSessionWords, updateStreak, applyPronunciationResult } from './shared/session.js';
 
 (function () {
@@ -154,14 +154,38 @@ import { pickSessionWords, updateStreak, applyPronunciationResult } from './shar
   $('#runOcrBtn')?.addEventListener('click', async () => {
     const results = await doOcr(state.images, $('#ocrStatus'));
     const extracted = parseOcrToVocabulary(results);
+    const raw = joinOcrText(results);
+    const rawEl = $('#ocrRawText');
+    if (rawEl) {
+      rawEl.textContent = raw || '(empty)';
+      rawEl.parentElement.hidden = false;
+    }
     renderOcrResults(extracted);
     $('#ocrResultsCard').hidden = false;
     window._lastExtracted = extracted;
+    if (!extracted.length && raw && !/no text recognized/i.test(raw)) {
+      $('#ocrStatus').textContent = 'OCR read text, but no clear word list. Review raw text below and add words manually.';
+      $('#ocrStatus').className = 'status-msg';
+    } else if (!extracted.length) {
+      $('#ocrStatus').textContent = 'Could not read clear text. Try a clearer, brighter photo of the page.';
+      $('#ocrStatus').className = 'status-msg error';
+    } else {
+      $('#ocrStatus').textContent = `Found ${extracted.length} candidate word(s). Review and save.`;
+      $('#ocrStatus').className = 'status-msg success';
+    }
   });
 
   function renderOcrResults(items) {
     const container = $('#ocrResults');
-    if (!items.length) { container.innerHTML = '<p class="muted">No clear vocabulary detected.</p>'; return; }
+    if (!items.length) {
+      container.innerHTML = '<p class="muted">No structured vocabulary detected. Check <b>OCR raw text</b> below — you can still type words manually in a new row.</p><button type="button" class="btn secondary" id="addEmptyRowBtn" style="margin-top:8px">+ Add word manually</button>';
+      setTimeout(() => $('#addEmptyRowBtn')?.addEventListener('click', () => {
+        items.push({ word: '', meaning: '', example: '', uncertain: true });
+        renderOcrResults(items);
+        window._lastExtracted = items;
+      }), 0);
+      return;
+    }
     container.innerHTML = items.map((it, idx) => `
       <div class="ocr-word-row" data-idx="${idx}">
         <input type="text" class="ocr-en" value="${escapeHtml(it.word)}" placeholder="English" style="width:120px" />
