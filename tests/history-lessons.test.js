@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
 import { File } from 'node:buffer';
 import { findLesson, SOURCES } from '../shared/history/curriculum.js';
+import { findTutorMatches } from '../shared/history/tutor.js';
 import { initHistoryMode } from '../history-app.js';
 import { importJSON, exportJSON } from '../shared/storage.js';
 import {
@@ -22,8 +23,8 @@ class FakeElement {
     this.handlers[name] = handler;
   }
 
-  dispatch(name) {
-    this.handlers[name]?.();
+  dispatch(name, event) {
+    this.handlers[name]?.(event);
   }
 
   appendChild(child) {
@@ -47,6 +48,12 @@ class FakeRoot extends FakeElement {
   querySelector(selector) {
     if (selector === '#quizFb') return new FakeElement();
     if (selector === '.card:last-child') return this.card;
+    if (selector.startsWith('#')) {
+      const id = selector.slice(1);
+      if (!this.html.includes(`id="${id}"`)) return null;
+      if (!this.elements.has(selector)) this.elements.set(selector, new FakeElement());
+      return this.elements.get(selector);
+    }
     const action = selector.match(/^\[data-act="([^"]+)"\]$/)?.[1];
     if (!action) return null;
     if (!this.html.includes(`data-act="${action}"`)) {
@@ -150,6 +157,32 @@ test('official curriculum source IDs are unique and link to both student-book pa
   assert.equal(new Set(ids).size, ids.length);
   assert.ok(SOURCES.some((source) => source.id === 'moe-history-part1' && source.url.endsWith('EgyptianHistory-Ar-EB-part1.pdf')));
   assert.ok(SOURCES.some((source) => source.id === 'moe-history-part2' && source.url.endsWith('EgyptianHistory-Ar-EB-part2.pdf')));
+});
+
+test('offline tutor ranks matching lessons, normalizes Arabic spelling, and rejects stop-word-only input', () => {
+  const results = findTutorMatches('الثورة ٢٣ يوليو');
+  assert.ok(results.some((result) => result.lessonId === 'u2-l2'));
+  assert.ok(findTutorMatches('١٩٥٢').some((result) => result.lessonId === 'u2-l2'));
+  assert.deepEqual(findTutorMatches('في من على'), []);
+  assert.deepEqual(findTutorMatches('unknown-topic-xyz'), []);
+});
+
+test('local tutor UI searches on-device and links the official books', () => {
+  globalThis.localStorage = {
+    getItem: () => null,
+    setItem: () => {}
+  };
+  const root = new FakeRoot();
+  const app = initHistoryMode(root);
+  root.querySelector('[data-act="tutor"]').dispatch('click');
+  root.querySelector('#tutorQuestion').value = 'ثورة ٢٣ يوليو';
+  root.querySelector('#tutorForm').dispatch('submit', { preventDefault() {} });
+
+  const results = root.querySelector('#tutorResults').html;
+  assert.match(results, /data-lesson="u2-l2"/);
+  assert.match(results, /EgyptianHistory-Ar-EB-part1\.pdf/);
+  assert.match(root.html, /لا يولّد إجابات/);
+  app.destroy();
 });
 
 test('JSON backups include History progress, older backups preserve it, and reset clears it', async () => {
