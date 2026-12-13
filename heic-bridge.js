@@ -1,5 +1,5 @@
 /**
- * Runs after app.js: re-binds gallery/camera inputs to convert HEIC first.
+ * Runs after app.js: HEIC conversion + extra UI helpers.
  */
 import { normalizeImageFile } from './shared/images.js';
 
@@ -47,7 +47,6 @@ import { normalizeImageFile } from './shared/images.js';
     const input = document.getElementById(inputId);
     if (!input) return;
 
-    // Replace files with converted JPEGs, then let app.js change handler run
     input.files = dt.files;
     input.dispatchEvent(new Event('change', { bubbles: true }));
   }
@@ -55,8 +54,7 @@ import { normalizeImageFile } from './shared/images.js';
   waitForApp(() => {
     const bind = (btnId, inputId, which, useCaptureInput) => {
       const btn = document.getElementById(btnId);
-      const input = document.getElementById(useCaptureInput || inputId);
-      if (!btn || !input) return;
+      if (!btn) return;
       btn.addEventListener(
         'click',
         (e) => {
@@ -81,7 +79,6 @@ import { normalizeImageFile } from './shared/images.js';
     bind('exGalleryBtn', 'exerciseFileInput', 'exercise');
     bind('exCameraBtn', 'exerciseFileInput', 'exercise', 'exerciseCameraInput');
 
-    // Also intercept native zone click → gallery
     const zone = document.getElementById('uploadZone');
     zone?.addEventListener(
       'click',
@@ -93,6 +90,38 @@ import { normalizeImageFile } from './shared/images.js';
       },
       true
     );
+
+    // Remove uncertain OCR rows
+    document.getElementById('clearUncertainBtn')?.addEventListener('click', () => {
+      const items = (window._lastExtracted || []).filter((it) => !it.uncertain);
+      window._lastExtracted = items;
+      const container = document.getElementById('ocrResults');
+      if (!container) return;
+      if (!items.length) {
+        container.innerHTML = '<p class="muted">No certain words left. Re-run OCR or add manually.</p>';
+        return;
+      }
+      // Trigger re-render by dispatching a soft refresh: rebuild rows simply
+      container.innerHTML = items
+        .map(
+          (it, idx) =>
+            `<div class="ocr-word-row" data-idx="${idx}">
+        <input type="text" class="ocr-en" value="${(it.word || '').replace(/"/g, '&quot;')}" placeholder="English" style="width:120px" />
+        <input type="text" class="ocr-ar" value="${(it.meaning || '').replace(/"/g, '&quot;')}" placeholder="Arabic" style="width:120px;direction:rtl" />
+        <input type="text" class="ocr-ex" value="${(it.example || '').replace(/"/g, '&quot;')}" placeholder="Example" style="flex:1;min-width:100px" />
+        <button type="button" class="ocr-remove" data-idx="${idx}">✕</button>
+      </div>`
+        )
+        .join('');
+      container.querySelectorAll('.ocr-remove').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const i = +btn.dataset.idx;
+          items.splice(i, 1);
+          window._lastExtracted = items;
+          document.getElementById('clearUncertainBtn')?.click();
+        });
+      });
+    });
 
     console.log('[English Buddy] HEIC bridge active');
   });
