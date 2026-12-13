@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
 import { findLesson } from '../shared/history/curriculum.js';
 import { initHistoryMode } from '../history-app.js';
+import { importJSON, exportJSON } from '../shared/storage.js';
+import { loadHistoryProgress, resetHistoryProgress, saveHistoryProgress } from '../shared/history/progress.js';
 
 const PROGRESS_KEY = 'eb-history-progress-v1';
 
@@ -119,4 +121,36 @@ test('a lesson completes only after its final step, and a quiz answer counts onc
 
   assert.equal(JSON.parse(values.get(PROGRESS_KEY)).lessons[lesson.id].status, 'completed');
   app.destroy();
+});
+
+test('JSON backups include History progress, older backups preserve it, and reset clears it', async () => {
+  const values = new Map();
+  globalThis.localStorage = {
+    getItem: (key) => values.get(key) ?? null,
+    setItem: (key, value) => values.set(key, value),
+    removeItem: (key) => values.delete(key)
+  };
+  const historyProgress = {
+    lessons: { 'u1-l1': { status: 'completed', stepIndex: 4, correct: 2, wrong: 0 } },
+    flashcards: { 'u1-l1-fc-0': { box: 2, nextReview: 12345 } },
+    resume: { lessonId: 'u1-l1', stepIndex: 4 },
+    quizStats: { correct: 2, wrong: 0 }
+  };
+  saveHistoryProgress(historyProgress);
+
+  const backup = await exportJSON({ vocabulary: [], progress: {}, exercises: [] });
+  const restored = await importJSON(backup);
+  assert.deepEqual(restored.historyProgress, historyProgress);
+
+  const olderBackup = await importJSON(JSON.stringify({ vocabulary: [], progress: {}, exercises: [] }));
+  assert.equal(olderBackup.historyProgress, null);
+  assert.deepEqual(loadHistoryProgress(), historyProgress);
+
+  resetHistoryProgress();
+  assert.deepEqual(loadHistoryProgress(), {
+    lessons: {},
+    flashcards: {},
+    resume: null,
+    quizStats: { correct: 0, wrong: 0 }
+  });
 });

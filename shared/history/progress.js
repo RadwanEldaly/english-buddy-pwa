@@ -2,11 +2,25 @@
 
 const KEY = 'eb-history-progress-v1';
 
+export function normalizeHistoryProgress(value) {
+  const source = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+  const quizStats = source.quizStats && typeof source.quizStats === 'object' && !Array.isArray(source.quizStats)
+    ? source.quizStats
+    : {};
+  return {
+    ...defaultProgress(),
+    ...source,
+    lessons: source.lessons && typeof source.lessons === 'object' && !Array.isArray(source.lessons) ? source.lessons : {},
+    flashcards: source.flashcards && typeof source.flashcards === 'object' && !Array.isArray(source.flashcards) ? source.flashcards : {},
+    quizStats: { ...defaultProgress().quizStats, ...quizStats }
+  };
+}
+
 export function loadHistoryProgress() {
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return defaultProgress();
-    return { ...defaultProgress(), ...JSON.parse(raw) };
+    return normalizeHistoryProgress(JSON.parse(raw));
   } catch {
     return defaultProgress();
   }
@@ -22,7 +36,11 @@ function defaultProgress() {
 }
 
 export function saveHistoryProgress(p) {
-  localStorage.setItem(KEY, JSON.stringify(p));
+  localStorage.setItem(KEY, JSON.stringify(normalizeHistoryProgress(p)));
+}
+
+export function resetHistoryProgress() {
+  localStorage.removeItem(KEY);
 }
 
 export function getLessonState(p, lessonId) {
