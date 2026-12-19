@@ -13,7 +13,9 @@ export const CURRICULUM_META = {
 };
 
 export const SOURCES = [
-  { id: 'moe-library', name: 'المكتبة الإلكترونية – وزارة التربية والتعليم', url: 'https://ellibrary.moe.gov.eg/EgyptianBaccalaureate/', type: 'رسمي', note: 'الكتب الرسمية' },
+  { id: 'moe-library', name: 'المكتبة الإلكترونية – كتب التاريخ الرسمية', url: 'https://ellibrary.moe.gov.eg/EgyptianBaccalaureate/CoreSubjects/EgyptianHistory/', type: 'رسمي', note: 'صفحة كتاب التاريخ الوطني للصف الثاني، 2026/2027' },
+  { id: 'moe-history-part1', name: 'كتاب التاريخ الوطني – الجزء الأول (PDF)', url: 'https://egyptianbaccalaureate.blob.core.windows.net/egyptianbaccalaureate/EgyptianHistory-Ar-EB-part1.pdf', type: 'كتاب رسمي', note: 'الكتاب الرسمي المنشور عبر المكتبة الإلكترونية' },
+  { id: 'moe-history-part2', name: 'كتاب التاريخ الوطني – الجزء الثاني (PDF)', url: 'https://egyptianbaccalaureate.blob.core.windows.net/egyptianbaccalaureate/EgyptianHistory-Ar-EB-part2.pdf', type: 'كتاب رسمي', note: 'الكتاب الرسمي المنشور عبر المكتبة الإلكترونية' },
   { id: 'moe-gov', name: 'موقع وزارة التربية والتعليم', url: 'https://moe.gov.eg', type: 'رسمي', note: 'المناهج والقرارات' },
   { id: 'masrawy', name: 'مصراوي – منهج التاريخ تانية بكالوريا', url: 'https://www.masrawy.com/news/education-schooleducation/details/2026/8/23/3037236/', type: 'إعلامي موثوق', note: 'إتاحة المنهج 2026/2027' },
   { id: 'elwatan', name: 'الوطن – وحدات ودروس المنهج', url: 'https://www.elwatannews.com/news/details/8344653', type: 'إعلامي موثوق', note: 'تفاصيل الوحدات' },

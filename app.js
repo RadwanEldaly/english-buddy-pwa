@@ -3,6 +3,7 @@
  */
 import { createWord, createProgress } from './shared/models.js';
 import { loadState, saveState, exportJSON, importJSON } from './shared/storage.js';
+import { saveHistoryProgress, resetHistoryProgress } from './shared/history/progress.js';
 import { speakText, getSpeechRecognition, evaluatePronunciation, isSpeechRecognitionAvailable } from './shared/speech.js';
 import { runTesseract, parseOcrToVocabulary, joinOcrText } from './shared/ocr.js';
 import { pickSessionWords, updateStreak, applyPronunciationResult } from './shared/session.js';
@@ -384,12 +385,14 @@ import { pickSessionWords, updateStreak, applyPronunciationResult } from './shar
       imported.vocabulary.forEach(w => { if (!state.vocabulary.some(v => v.id === w.id || v.word.toLowerCase() === w.word.toLowerCase())) state.vocabulary.push(w); });
       state.progress = Object.assign(state.progress, imported.progress || {});
       state.exercises = [...(state.exercises||[]), ...(imported.exercises||[])];
+      if (imported.historyProgress) saveHistoryProgress(imported.historyProgress);
       await saveState(state); alert('Import complete.'); renderDashboard();
     } catch (e) { alert('Import failed: ' + e.message); }
   });
   $('#resetDataBtn')?.addEventListener('click', async () => {
     if (!confirm('Delete all data on this device?')) return;
     state.vocabulary = []; state.progress = createProgress(); state.exercises = [];
+    resetHistoryProgress();
     await saveState(state); renderProgress(); renderDashboard();
   });
 
@@ -417,7 +420,6 @@ import { pickSessionWords, updateStreak, applyPronunciationResult } from './shar
     }
     setTimeout(() => {
       $('#splash')?.classList.add('hide');
-      $('#app').hidden = false;
       setTimeout(() => $('#splash')?.remove(), 400);
     }, 500);
     showView('dashboard');

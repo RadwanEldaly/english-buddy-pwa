@@ -6,6 +6,7 @@ import {
   loadHistoryProgress, getLessonState, setLessonStep,
   recordAnswer, markLessonComplete, scheduleFlashcard, dueFlashcards, completionStats
 } from './shared/history/progress.js';
+import { findTutorMatches } from './shared/history/tutor.js';
 
 export function initHistoryMode(root) {
   let progress = loadHistoryProgress();
@@ -28,6 +29,8 @@ export function initHistoryMode(root) {
     root.lang = 'ar';
     if (view === 'hub') renderHub();
     else if (view === 'sources') renderSources();
+    else if (view === 'mindmap') renderMindmap();
+    else if (view === 'tutor') renderTutor();
     else if (view === 'lesson') renderLesson();
     else if (view === 'flash') renderFlash();
     else if (view === 'revise') renderRevise();
@@ -56,6 +59,8 @@ export function initHistoryMode(root) {
       '<p class="small">' + stats.done + ' / ' + stats.total + ' درس مكتمل (' + stats.pct + '%)</p>' + resumeHtml +
       '<div class="btn-col" style="margin-top:10px">' +
       '<button class="btn secondary" data-act="sources">📚 المصادر الرسمية والمراجع</button>' +
+      '<button class="btn secondary" data-act="mindmap">🗺️ خريطة الدروس</button>' +
+      '<button class="btn secondary" data-act="tutor">🧭 مرشد الدراسة المحلي</button>' +
       '<button class="btn secondary" data-act="flash">🃏 بطاقات المراجعة</button>' +
       '<button class="btn secondary" data-act="revise">🔁 مراجعة سريعة</button></div></div>' +
       '<p class="muted small" style="margin:8px 12px">شرح تفاعلي خطوة بخطوة — ليس نسخة حرفية من كتاب الوزارة.</p>' + unitsHtml;
@@ -67,6 +72,8 @@ export function initHistoryMode(root) {
       window.dispatchEvent(new CustomEvent('eb-mode', { detail: 'gate' }));
     });
     root.querySelector('[data-act="sources"]')?.addEventListener('click', () => { view = 'sources'; render(); });
+    root.querySelector('[data-act="mindmap"]')?.addEventListener('click', () => { view = 'mindmap'; render(); });
+    root.querySelector('[data-act="tutor"]')?.addEventListener('click', () => { view = 'tutor'; render(); });
     root.querySelector('[data-act="flash"]')?.addEventListener('click', () => startFlash());
     root.querySelector('[data-act="revise"]')?.addEventListener('click', () => { view = 'revise'; render(); });
     root.querySelector('[data-act="resume"]')?.addEventListener('click', () => {
@@ -85,6 +92,56 @@ export function initHistoryMode(root) {
     root.querySelector('[data-act="back"]')?.addEventListener('click', () => { view = 'hub'; render(); });
     root.querySelector('[data-act="refresh-note"]')?.addEventListener('click', () => {
       root.querySelector('#srcNote').textContent = 'القائمة مبنية على إعلانات الوزارة لعام 2026/2027. للتحميل الرسمي: المكتبة الإلكترونية.';
+    });
+  }
+
+  function renderMindmap() {
+    const parts = [...new Set(UNITS.map((unit) => unit.part))];
+    const branches = parts.map((part) => {
+      const units = UNITS.filter((unit) => unit.part === part);
+      return '<section class="hist-map-part"><h2>الجزء ' + part + '</h2>' +
+        units.map((unit) => '<div class="hist-map-unit"><h3>' + unit.title + '</h3><div class="hist-map-lessons">' +
+          unit.lessons.map((lesson) => '<button class="hist-map-lesson" data-lesson="' + lesson.id + '">' + lesson.title + '</button>').join('') +
+          '</div></div>').join('') + '</section>';
+    }).join('');
+    root.innerHTML = '<header class="view-header"><button class="icon-btn" data-act="back">→</button><h1>خريطة الدروس</h1></header>' +
+      '<div class="hist-mindmap"><div class="hist-map-root">منهج التاريخ<span>' + UNITS.length + ' وحدات · ' + lessons.length + ' درس في التطبيق</span></div>' +
+      branches + '</div>';
+    root.querySelector('[data-act="back"]')?.addEventListener('click', () => { view = 'hub'; render(); });
+    root.querySelectorAll('[data-lesson]').forEach((btn) => {
+      btn.addEventListener('click', () => openLesson(btn.dataset.lesson, 0));
+    });
+  }
+
+  function renderTutor() {
+    root.innerHTML = '<header class="view-header"><button class="icon-btn" data-act="back">→</button><h1>مرشد الدراسة المحلي</h1></header>' +
+      '<form class="card" id="tutorForm"><label for="tutorQuestion">اكتب موضوعًا أو سؤالًا للبحث في شروح التطبيق</label>' +
+      '<input class="input" id="tutorQuestion" maxlength="240" autocomplete="off" required />' +
+      '<button class="btn primary full" type="submit" style="margin-top:10px">ابحث في الدروس</button>' +
+      '<p class="muted small" style="margin-top:10px">يبحث محليًا في محتوى التطبيق فقط، ولا يولّد إجابات. الشروح ليست نصًا رسميًا؛ راجع الكتاب الوزاري.</p></form>' +
+      '<div id="tutorResults" aria-live="polite"></div>';
+    root.querySelector('[data-act="back"]')?.addEventListener('click', () => { view = 'hub'; render(); });
+    root.querySelector('#tutorForm')?.addEventListener('submit', (event) => {
+      event.preventDefault();
+      showTutorResults(root.querySelector('#tutorQuestion').value);
+    });
+  }
+
+  function showTutorResults(query) {
+    const results = findTutorMatches(query);
+    const sourceLinks = SOURCES
+      .filter((source) => ['moe-library', 'moe-history-part1', 'moe-history-part2'].includes(source.id))
+      .map((source) => '<a class="btn secondary full" href="' + source.url + '" target="_blank" rel="noopener">' + source.name + '</a>')
+      .join('');
+    const resultHtml = results.length
+      ? results.map((result) => '<article class="card hist-tutor-result"><p class="muted small">' + result.unitTitle + '</p><h2>' + result.title + '</h2>' +
+        result.excerpts.map((excerpt) => '<p>' + excerpt + '</p>').join('') +
+        '<button class="btn primary full" data-lesson="' + result.lessonId + '">افتح الدرس</button></article>').join('')
+      : '<div class="card"><p>لم أجد تطابقًا في شروح التطبيق. راجع الكتاب الرسمي أو جرّب كلمات أخرى.</p></div>';
+    root.querySelector('#tutorResults').innerHTML = resultHtml +
+      '<div class="card hist-tutor-sources"><h2>المصدر الرسمي</h2>' + sourceLinks + '</div>';
+    root.querySelectorAll('[data-lesson]').forEach((btn) => {
+      btn.addEventListener('click', () => openLesson(btn.dataset.lesson, 0));
     });
   }
 
@@ -108,7 +165,7 @@ export function initHistoryMode(root) {
       return;
     }
     const step = steps[stepIndex];
-    progress = setLessonStep(progress, lesson.id, stepIndex, steps.length);
+    progress = setLessonStep(progress, lesson.id, stepIndex);
     const pct = Math.round(((stepIndex + 1) / steps.length) * 100);
     let body = '';
     if (step.type === 'explain') {
@@ -122,8 +179,11 @@ export function initHistoryMode(root) {
       '<div class="card"><p class="muted small">' + unit.title + ' · خطوة ' + (stepIndex + 1) + ' / ' + steps.length + '</p><div class="progress-bar"><div style="width:' + pct + '%"></div></div></div><div class="card">' + body + '</div>';
     root.querySelector('[data-act="back"]')?.addEventListener('click', () => { view = 'hub'; render(); });
     root.querySelector('[data-act="next"]')?.addEventListener('click', () => { stepIndex++; render(); });
+    let answerRecorded = false;
     root.querySelectorAll('.quiz-opt').forEach((btn) => {
       btn.addEventListener('click', () => {
+        if (answerRecorded) return;
+        answerRecorded = true;
         const i = +btn.dataset.i;
         const ok = i === step.answer;
         progress = recordAnswer(progress, lesson.id, ok);

@@ -1,9 +1,10 @@
 /* English Buddy PWA Service Worker */
-const CACHE = 'eb-v9';
+const CACHE = 'eb-v10';
 const PRECACHE = [
   '/',
   '/index.html',
   '/styles.css',
+  '/history-styles.css',
   '/app.js',
   '/heic-bridge.js',
   '/history-app.js',
@@ -24,9 +25,16 @@ const PRECACHE = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE)
-      .then((cache) => cache.addAll(PRECACHE))
-      .then(() => self.skipWaiting())
-      .catch((err) => console.warn('Precache partial fail', err))
+      .then(async (cache) => {
+        await Promise.all(PRECACHE.map(async (url) => {
+          try {
+            await cache.add(url);
+          } catch (err) {
+            console.warn('Precache failed for ' + url, err);
+          }
+        }));
+        await self.skipWaiting();
+      })
   );
 });
 

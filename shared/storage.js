@@ -5,6 +5,7 @@
  */
 
 import { emptyState, createProgress } from './models.js';
+import { loadHistoryProgress, normalizeHistoryProgress } from './history/progress.js';
 
 const DB_NAME = 'english-buddy';
 const DB_VERSION = 1;
@@ -107,7 +108,14 @@ export async function saveState(state) {
 }
 
 export async function exportJSON(state) {
-  return JSON.stringify({ ...state, exportedAt: new Date().toISOString(), version: 1 }, null, 2);
+  return JSON.stringify({
+    vocabulary: state.vocabulary || [],
+    progress: state.progress || createProgress(),
+    exercises: state.exercises || [],
+    historyProgress: loadHistoryProgress(),
+    exportedAt: new Date().toISOString(),
+    version: 1
+  }, null, 2);
 }
 
 export async function importJSON(jsonString) {
@@ -115,6 +123,7 @@ export async function importJSON(jsonString) {
   return {
     vocabulary: data.vocabulary || [],
     progress: Object.assign(createProgress(), data.progress || {}),
-    exercises: data.exercises || []
+    exercises: data.exercises || [],
+    historyProgress: data.historyProgress == null ? null : normalizeHistoryProgress(data.historyProgress)
   };
 }
